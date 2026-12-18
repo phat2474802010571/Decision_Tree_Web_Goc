@@ -1,0 +1,15 @@
+WEB DEMO - NHAP MON TOI UU HOA
+
+CACH 1 (WINDOWS): Giai nen ZIP, nhap dup vao CHAY_WEB.bat.
+CACH 2 (VS CODE): Mo DUNG thu muc nay, vao Terminal va nhap:
+  python -m pip install -r requirements.txt
+  python app.py
+Mo Chrome: http://127.0.0.1:5000
+
+Chon 'Bat dau toi uu' tren web va cho ket qua hien len.
+Ban dau can Internet de tai creditcard.csv (~150 MB). Neu tai that bai, tai creditcard.csv tu Kaggle (mlg-ulb/creditcardfraud) va chep vao cung thu muc app.py.
+
+KHONG mo index.html bang Live Server: HTML phai duoc phuc vu boi Flask de chay thuat toan Python.
+Khong copy dong 'Running on...' vao terminal. Khi Flask chay, mo link trong Chrome.
+
+Thong so giu theo notebook goc: seed=42, 80/20 stratified, 3-fold CV, 10 cau hinh, seed 77, baseline (None,2,1), toi thieu L=1-F1.

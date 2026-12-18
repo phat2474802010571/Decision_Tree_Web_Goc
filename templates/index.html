@@ -1,0 +1,1212 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision Tree | Optimize Lab</title>
+
+<style>
+:root {
+    font-family: Inter, system-ui, "Segoe UI", sans-serif;
+    color: #19283b;
+    background: #f4f7fc;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    background: #101c31;
+    color: #dbe7ff;
+    padding: 27px 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 800;
+    color: white;
+}
+
+.symbol {
+    background: #4d75ef;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+.subbrand {
+    font-size: 11px;
+    color: #8194b8;
+    margin: 8px 0 35px 47px;
+}
+
+.sideitem {
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin: 7px 0;
+    color: #aebcd5;
+    font-size: 14px;
+}
+
+.active { background: #243a64; color: white; }
+
+.sidefoot {
+    font-size: 12px;
+    color: #8194b8;
+    margin-top: 45px;
+    line-height: 1.8;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 30px clamp(16px, 4vw, 56px);
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.eyebrow {
+    font-size: 12px;
+    color: #657b9b;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+h1 { font-size: 30px; margin: 6px 0 5px; }
+h2 { margin-top: 0; }
+
+p {
+    color: #6e7c90;
+    margin: 0;
+    line-height: 1.65;
+}
+
+.pill {
+    background: #e8f0ff;
+    color: #3558a6;
+    padding: 8px 13px;
+    border-radius: 40px;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.hero {
+    background: linear-gradient(115deg, #1d3567, #4369b8);
+    color: white;
+    border-radius: 20px;
+    padding: 28px 31px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+}
+
+.hero h2 { font-size: 23px; margin: 0 0 8px; }
+.hero p { color: #c7d9ff; font-size: 14px; }
+.hero .hint { font-size: 12px; margin-top: 12px; color: #a8c3f9; }
+
+button, .download {
+    border: 0;
+    background: #4f78da;
+    color: white;
+    border-radius: 11px;
+    padding: 13px 19px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 13px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+button:disabled { opacity: .5; cursor: not-allowed; }
+button:hover, .download:hover { filter: brightness(.95); }
+
+.hero button {
+    background: white;
+    color: #1e427d;
+    white-space: nowrap;
+}
+
+.panel, .stat {
+    background: white;
+    border: 1px solid #e6ecf4;
+    border-radius: 16px;
+    box-shadow: 0 4px 13px #1d35500b;
+}
+
+.panel { padding: 23px; margin-bottom: 20px; }
+.panel h3 { margin: 0 0 7px; font-size: 17px; }
+.desc { font-size: 12px; margin-bottom: 18px; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin: 22px 0;
+}
+
+.stat { padding: 22px; }
+.stat span { font-size: 12px; color: #708197; }
+.stat strong { font-size: 27px; display: block; margin-top: 12px; }
+
+.grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.metricrow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.metric {
+    border: 1px solid #e7edf6;
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.metric small { color: #77889e; }
+.metric b { display: block; font-size: 22px; margin-top: 8px; }
+.good { color: #17745b; }
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: #687a94;
+}
+
+.legend span {
+    padding: 6px 9px;
+    background: #f4f7fb;
+    border-radius: 7px;
+}
+
+.formgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.formgroup { margin-bottom: 15px; }
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #4d617d;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dbe4f0;
+    border-radius: 10px;
+    background: #f8faff;
+    color: #19283b;
+    font: inherit;
+    font-size: 13px;
+}
+
+textarea {
+    height: 165px;
+    resize: vertical;
+    font-family: Consolas, monospace;
+}
+
+.notice {
+    margin: 14px 0;
+    font-size: 13px;
+    color: #60738e;
+}
+
+.hidden { display: none !important; }
+
+.tablewrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    background: #f5f8fd;
+    color: #71829b;
+}
+
+td, th {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf0f5;
+    white-space: nowrap;
+}
+
+tr.best { background: #ebf7ef; }
+td strong { color: #17745b; }
+
+.barback {
+    height: 9px;
+    background: #e5ebf3;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 18px 0 9px;
+}
+
+.bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #4f78da, #62baaa);
+    transition: width .3s;
+}
+
+.status { font-size: 13px; color: #657b91; }
+
+.warning {
+    display: none;
+    padding: 13px;
+    margin-top: 12px;
+    border-radius: 10px;
+    background: #fff4f0;
+    color: #a5452e;
+}
+
+.empty {
+    padding: 40px 0;
+    text-align: center;
+    color: #96a3b4;
+    font-size: 14px;
+}
+
+.chart {
+    width: 100%;
+    border-radius: 8px;
+}
+
+.chart-holder {
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.matrixgrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.matrixcell {
+    padding: 20px 10px;
+    text-align: center;
+    border-radius: 10px;
+    background: #e8f0fc;
+    color: #577096;
+    font-size: 12px;
+}
+
+.matrixcell b {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.matrixcell.correct { background: #e1f5eb; }
+.matrixcell.correct b { color: #13724e; }
+.matrixcell.incorrect { background: #fff0e7; }
+.matrixcell.incorrect b { color: #a85a2d; }
+
+.matrix-title {
+    font-size: 15px;
+    font-weight: bold;
+    margin: 14px 0;
+}
+
+.footnote {
+    font-size: 12px;
+    color: #8795a7;
+    margin: 15px 0;
+}
+
+@media(max-width: 1050px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 700px) {
+    .shell { display: block; }
+    .sidebar { width: 100%; padding: 15px; }
+    .sidebar .sideitem, .sidefoot, .subbrand { display: none; }
+    .main { padding: 16px; }
+    .hero { display: block; }
+    .hero button { margin-top: 18px; width: 100%; }
+    .metricrow { grid-template-columns: repeat(2, 1fr); }
+    .formgrid { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="shell">
+
+<aside class="sidebar">
+    <div class="brand">
+        <span class="symbol">✦</span>
+        OPTIMIZE LAB
+    </div>
+
+    <div class="subbrand">
+        NHÓM 1 · NHẬP MÔN TỐI ƯU HÓA
+    </div>
+
+    <div class="sideitem active">▦ Tổng quan</div>
+    <div class="sideitem">♧ Mô hình Decision Tree</div>
+    <div class="sideitem">◉ Dữ liệu thực tế</div>
+    <div class="sideitem">▥ Tối ưu siêu tham số</div>
+    <div class="sideitem">▣ Ma trận nhầm lẫn</div>
+    <div class="sideitem">▤ Biểu đồ & kết quả</div>
+
+    <div class="sidefoot">
+        ULB / Worldline · 2013<br>
+        Dữ liệu nghiên cứu công khai<br>
+        Nhập môn Tối ưu hóa
+    </div>
+</aside>
+
+<main class="main">
+
+<header class="top">
+    <div>
+        <div class="eyebrow">
+            Bảng điều khiển thuật toán
+        </div>
+        <h1>Tối ưu hóa Decision Tree</h1>
+        <p>Phát hiện gian lận thẻ tín dụng bằng dữ liệu thực</p>
+    </div>
+
+    <span class="pill" id="top-status">
+        ● Sẵn sàng
+    </span>
+</header>
+
+<section class="panel">
+    <h3>01. Nhập dữ liệu giao dịch</h3>
+    <p class="desc">
+        Sử dụng bộ dữ liệu công khai, tải CSV hoặc dán từ Excel.
+    </p>
+
+    <div class="formgroup">
+        <label>Nguồn dữ liệu</label>
+        <select id="source" onchange="changeSource()">
+            <option value="public">
+                Dữ liệu thật ULB / Worldline
+            </option>
+            <option value="upload">
+                Upload file CSV
+            </option>
+            <option value="paste">
+                Dán dữ liệu Excel / CSV
+            </option>
+        </select>
+    </div>
+
+    <div class="formgroup hidden" id="uploadArea">
+        <label>Chọn file CSV</label>
+        <input type="file" id="csvFile" accept=".csv,.tsv,.txt">
+    </div>
+
+    <div class="formgroup hidden" id="pasteArea">
+        <label>Dán dữ liệu</label>
+
+        <textarea id="pasteText"
+        placeholder="Time,Amount,V1,V2,Class&#10;0,149.62,-1.35,-0.07,0&#10;1,2.69,1.19,0.26,1"></textarea>
+
+        <p class="notice">
+            Cần có cột Class: 0 là bình thường, 1 là gian lận.
+            Dữ liệu cần đủ hai lớp để huấn luyện mô hình.
+        </p>
+    </div>
+
+    <button id="loadBtn" onclick="loadData()">
+        ↻ Nạp dữ liệu
+    </button>
+
+    <p class="notice" id="dataStatus">
+        Chưa nạp dữ liệu.
+    </p>
+</section>
+
+<section class="panel hidden" id="previewPanel">
+    <h3>02. Kiểm tra dữ liệu đầu vào</h3>
+    <p class="desc" id="dataName"></p>
+
+    <div class="metricrow">
+        <div class="metric">
+            <small>Tổng giao dịch</small>
+            <b id="dataRows">—</b>
+        </div>
+
+        <div class="metric">
+            <small>Bình thường</small>
+            <b id="dataNormal">—</b>
+        </div>
+
+        <div class="metric">
+            <small>Gian lận</small>
+            <b id="dataFraud">—</b>
+        </div>
+
+        <div class="metric">
+            <small>Đặc trưng</small>
+            <b id="dataFeatures">—</b>
+        </div>
+    </div>
+
+    <p class="notice">8 dòng dữ liệu đầu tiên:</p>
+    <div class="tablewrap" id="previewTable"></div>
+</section>
+
+<section class="panel">
+    <h3>03. Tùy chỉnh số lần tối ưu</h3>
+    <p class="desc">
+        Không giới hạn cố định số cấu hình muốn thử.
+    </p>
+
+    <div class="formgrid">
+        <div class="formgroup">
+            <label>Số cấu hình tối ưu</label>
+
+            <input
+                id="iterations"
+                type="number"
+                min="1"
+                step="1"
+                value="10"
+                placeholder="Nhập số cấu hình"
+                oninput="updateIterations()"
+            >
+        </div>
+
+        <div class="formgroup">
+            <label>Hàm mục tiêu</label>
+            <input value="Min L = 1 - F1_CV" disabled>
+        </div>
+    </div>
+
+    <div class="legend">
+        <span>Train/Test: 80/20</span>
+        <span>Stratified 3-fold</span>
+        <span>Seed: 42</span>
+        <span>Random: 77</span>
+        <span>Gini</span>
+    </div>
+
+    <p class="notice" id="iterationHint">
+        10 cấu hình, 33 lượt huấn luyện CV.
+    </p>
+</section>
+
+<section class="hero">
+    <div>
+        <h2>Khởi chạy quá trình tối ưu</h2>
+        <p>
+            Chương trình đánh giá các cấu hình Decision Tree,
+            tìm F1 CV cao nhất và tính Loss thấp nhất.
+        </p>
+        <div class="hint">
+            Mục tiêu: Min L = 1 − F1_CV
+            · Baseline: (None, 2, 1)
+        </div>
+    </div>
+
+    <button id="start" onclick="startRun()">
+        ▶ Bắt đầu tối ưu hóa
+    </button>
+</section>
+
+<div class="barback">
+    <div class="bar" id="bar"></div>
+</div>
+
+<div class="status" id="status">
+    Hãy nạp dữ liệu trước khi chạy.
+</div>
+
+<div class="warning" id="error"></div>
+
+<section class="stats">
+    <div class="stat">
+        <span>Tổng giao dịch</span>
+        <strong id="total">—</strong>
+    </div>
+
+    <div class="stat">
+        <span>Giao dịch gian lận</span>
+        <strong id="fraud">—</strong>
+    </div>
+
+    <div class="stat">
+        <span>Cấu hình đã thử</span>
+        <strong id="trials">0 / 10</strong>
+    </div>
+
+    <div class="stat">
+        <span>F1 CV tốt nhất</span>
+        <strong id="bestf1">—</strong>
+    </div>
+</section>
+
+<div class="grid2">
+    <section class="panel">
+        <h3>Thiết lập thực nghiệm</h3>
+        <p class="desc">Biến quyết định và phương pháp</p>
+
+        <div class="legend">
+            <span>max_depth</span>
+            <span>min_samples_split</span>
+            <span>min_samples_leaf</span>
+            <span>3-fold CV</span>
+        </div>
+
+        <p class="notice">
+            Dùng F1 kiểm định chéo để chọn mô hình.
+            Tập Test được giữ riêng để đánh giá cuối cùng.
+        </p>
+    </section>
+
+    <section class="panel">
+        <h3>Kết quả tối ưu</h3>
+        <p class="desc" id="best-info">
+            Chưa chạy tìm kiếm
+        </p>
+
+        <div class="metricrow">
+            <div class="metric">
+                <small>Baseline CV</small>
+                <b id="baselinecv">—</b>
+            </div>
+
+            <div class="metric">
+                <small>Best CV</small>
+                <b class="good" id="bestcv">—</b>
+            </div>
+
+            <div class="metric">
+                <small>Min loss</small>
+                <b id="bestloss">—</b>
+            </div>
+
+            <div class="metric">
+                <small>F1 Test</small>
+                <b id="testf1">—</b>
+            </div>
+        </div>
+    </section>
+</div>
+
+<section class="panel">
+    <div style="display:flex;justify-content:space-between;gap:15px">
+        <div>
+            <h3>Bảng kết quả tối ưu hóa</h3>
+            <p class="desc">
+                Theo dõi từng lần thử cấu hình
+            </p>
+        </div>
+
+        <a href="/api/download"
+           class="download hidden"
+           id="download">
+            ↓ Xuất CSV
+        </a>
+    </div>
+
+    <div class="tablewrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Lần</th>
+                    <th>max_depth</th>
+                    <th>min_samples_split</th>
+                    <th>min_samples_leaf</th>
+                    <th>F1 CV</th>
+                    <th>Loss</th>
+                    <th>Best F1</th>
+                    <th>Giây</th>
+                </tr>
+            </thead>
+
+            <tbody id="tbody">
+                <tr>
+                    <td colspan="8" class="empty">
+                        Chưa có kết quả tối ưu.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="grid2">
+    <section class="panel">
+        <h3>Biểu đồ hội tụ</h3>
+        <p class="desc">
+            Loss từng lần thử và Loss tốt nhất
+        </p>
+
+        <div id="convergence" class="chart-holder">
+            <div class="empty">Chưa có biểu đồ</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h3>Phân bố dữ liệu</h3>
+        <p class="desc">
+            Giao dịch bình thường và gian lận
+        </p>
+
+        <div id="distribution" class="chart-holder">
+            <div class="empty">Chưa có biểu đồ</div>
+        </div>
+    </section>
+</div>
+
+<section class="panel">
+    <h3>So sánh Baseline và Decision Tree tối ưu</h3>
+    <p class="desc">
+        Accuracy, Precision, Recall và F1-score trên tập Test.
+    </p>
+
+    <div class="tablewrap" id="comparison">
+        <div class="empty">Chưa có kết quả đánh giá</div>
+    </div>
+</section>
+
+<section class="panel">
+    <h3>Ma trận nhầm lẫn</h3>
+    <p class="desc">
+        Hàng là nhãn thực tế, cột là nhãn dự đoán.
+    </p>
+
+    <div class="grid2">
+        <div>
+            <div class="matrix-title">Baseline</div>
+            <div class="matrixgrid" id="baselineMatrix"></div>
+        </div>
+
+        <div>
+            <div class="matrix-title">Decision Tree tối ưu</div>
+            <div class="matrixgrid" id="optimalMatrix"></div>
+        </div>
+    </div>
+
+    <p class="notice" id="matrixExplain">
+        Ma trận sẽ xuất hiện sau khi chạy.
+    </p>
+
+    <div id="confusion" class="chart-holder">
+        <div class="empty">Chưa có hình ma trận</div>
+    </div>
+</section>
+
+<section class="panel">
+    <h3>Cây quyết định</h3>
+    <p class="desc">
+        Hiển thị bốn tầng đầu của mô hình được chọn.
+    </p>
+
+    <div id="tree" class="chart-holder">
+        <div class="empty">Chưa có cấu trúc cây</div>
+    </div>
+</section>
+
+<section class="panel">
+    <h3>Tổng kết thực nghiệm</h3>
+    <p class="notice" id="conclusion">
+        Hãy chạy thuật toán để xem kết luận.
+    </p>
+</section>
+
+<div class="footnote">
+    Credit Card Fraud Detection - ULB / Worldline.
+    Dữ liệu công khai đã ẩn danh.
+</div>
+
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let dataLoaded = false;
+let rendered = false;
+let loading = false;
+let lastResult = null;
+
+const fmt = n => Number(n).toLocaleString("vi-VN");
+const num = n => Number(n).toFixed(4);
+
+function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+}
+
+function changeSource() {
+    const source = $("source").value;
+
+    $("uploadArea").classList.toggle(
+        "hidden",
+        source !== "upload"
+    );
+
+    $("pasteArea").classList.toggle(
+        "hidden",
+        source !== "paste"
+    );
+}
+
+function updateIterations() {
+    const n = Number($("iterations").value);
+
+    if (!Number.isSafeInteger(n) || n < 1) {
+        $("iterationHint").textContent =
+            "Hãy nhập số nguyên dương.";
+        return;
+    }
+
+    const cvFits = n * 3 + 3;
+
+    $("iterationHint").textContent =
+        `${fmt(n)} cấu hình, ` +
+        `${fmt(cvFits)} lượt huấn luyện CV. ` +
+        `Chưa tính 2 lần huấn luyện cuối.`;
+
+    if (lastResult === null) {
+        $("trials").textContent = `0 / ${fmt(n)}`;
+    }
+}
+
+function resetResults() {
+    rendered = false;
+    lastResult = null;
+
+    $("bar").style.width = "0%";
+    $("download").classList.add("hidden");
+
+    [
+        "convergence",
+        "distribution",
+        "confusion",
+        "tree"
+    ].forEach(id => {
+        $(id).innerHTML =
+            '<div class="empty">Chưa có kết quả</div>';
+    });
+
+    [
+        "baselinecv",
+        "bestcv",
+        "bestloss",
+        "testf1",
+        "bestf1"
+    ].forEach(id => {
+        $(id).textContent = "—";
+    });
+
+    $("best-info").textContent = "Chưa chạy tìm kiếm";
+
+    $("comparison").innerHTML =
+        '<div class="empty">Chưa có kết quả</div>';
+
+    $("baselineMatrix").innerHTML = "";
+    $("optimalMatrix").innerHTML = "";
+
+    $("matrixExplain").textContent =
+        "Ma trận sẽ xuất hiện sau khi chạy.";
+
+    $("conclusion").textContent =
+        "Hãy chạy thuật toán để xem kết luận.";
+
+    $("tbody").innerHTML =
+        '<tr><td colspan="8" class="empty">Chưa có kết quả</td></tr>';
+}
+
+function previewTable(columns, rows) {
+    const header = columns.map(c =>
+        `<th>${safe(c)}</th>`
+    ).join("");
+
+    const body = rows.map(row => {
+        return "<tr>" + columns.map(c =>
+            `<td>${safe(row[c])}</td>`
+        ).join("") + "</tr>";
+    }).join("");
+
+    $("previewTable").innerHTML = `
+        <table>
+            <thead><tr>${header}</tr></thead>
+            <tbody>${body}</tbody>
+        </table>
+    `;
+}
+
+async function loadData() {
+    const source = $("source").value;
+    const form = new FormData();
+
+    form.append("source", source);
+
+    if (source === "upload") {
+        const file = $("csvFile").files[0];
+
+        if (!file) {
+            alert("Hãy chọn file CSV.");
+            return;
+        }
+
+        form.append("file", file);
+    }
+
+    if (source === "paste") {
+        const pasted = $("pasteText").value;
+
+        if (!pasted.trim()) {
+            alert("Hãy dán dữ liệu.");
+            return;
+        }
+
+        form.append("pasted", pasted);
+    }
+
+    loading = true;
+    $("loadBtn").disabled = true;
+    $("dataStatus").textContent = "Đang đọc dữ liệu...";
+
+    try {
+        const response = await fetch("/api/load-data", {
+            method: "POST",
+            body: form
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Không thể nạp dữ liệu."
+            );
+        }
+
+        dataLoaded = true;
+        resetResults();
+
+        $("dataName").textContent = data.name;
+        $("dataRows").textContent = fmt(data.rows);
+        $("dataNormal").textContent = fmt(data.normal);
+        $("dataFraud").textContent = fmt(data.fraud);
+        $("dataFeatures").textContent = data.features;
+
+        $("total").textContent = fmt(data.rows);
+        $("fraud").textContent = fmt(data.fraud);
+
+        $("dataStatus").textContent =
+            `Đã nạp ${fmt(data.rows)} giao dịch. ` +
+            `Loại ${fmt(data.removed)} dòng thiếu dữ liệu.`;
+
+        $("previewPanel").classList.remove("hidden");
+
+        previewTable(data.columns, data.preview);
+        updateIterations();
+
+    } catch(e) {
+        $("dataStatus").textContent =
+            "Lỗi: " + e.message;
+    } finally {
+        loading = false;
+        $("loadBtn").disabled = false;
+    }
+}
+
+function showRuns(runs, best, total) {
+    $("trials").textContent =
+        `${fmt(runs.length)} / ${fmt(total)}`;
+
+    if (!runs.length) return;
+
+    $("bestf1").textContent = num(
+        Math.max(...runs.map(r => r.best_so_far))
+    );
+
+    $("tbody").innerHTML = runs.map(r => `
+        <tr class="${best === r.trial ? "best" : ""}">
+            <td>${r.trial}${best === r.trial ? " ★" : ""}</td>
+            <td>${r.depth}</td>
+            <td>${r.split}</td>
+            <td>${r.leaf}</td>
+            <td><strong>${num(r.f1)}</strong></td>
+            <td>${num(r.loss)}</td>
+            <td>${num(r.best_so_far)}</td>
+            <td>${r.seconds}</td>
+        </tr>
+    `).join("");
+}
+
+function img(id, file, version) {
+    $(id).innerHTML = `
+        <img class="chart"
+             alt="${safe(id)}"
+             src="/api/image/${file}?v=${encodeURIComponent(version)}">
+    `;
+}
+
+function makeMatrix(id, data) {
+    $(id).innerHTML = `
+        <div class="matrixcell correct">
+            <b>${fmt(data.tn)}</b>
+            TN<br>Thực 0 / Đoán 0
+        </div>
+
+        <div class="matrixcell incorrect">
+            <b>${fmt(data.fp)}</b>
+            FP<br>Thực 0 / Đoán 1
+        </div>
+
+        <div class="matrixcell incorrect">
+            <b>${fmt(data.fn)}</b>
+            FN<br>Thực 1 / Đoán 0
+        </div>
+
+        <div class="matrixcell correct">
+            <b>${fmt(data.tp)}</b>
+            TP<br>Thực 1 / Đoán 1
+        </div>
+    `;
+}
+
+function showResult(r) {
+    lastResult = r;
+
+    $("total").textContent = fmt(r.rows);
+    $("fraud").textContent = fmt(r.fraud);
+
+    $("baselinecv").textContent = num(r.baseline_cv);
+    $("bestcv").textContent = num(r.best_cv);
+    $("bestloss").textContent = num(r.best_loss);
+    $("testf1").textContent = num(r.optimal_test.f1);
+
+    $("best-info").textContent =
+        `Cấu hình #${r.best_trial}: ` +
+        `max_depth=${r.best_config.depth}, ` +
+        `split=${r.best_config.split}, ` +
+        `leaf=${r.best_config.leaf}`;
+
+    $("download").classList.remove("hidden");
+
+    img("convergence", "duong_hoi_tu.png", r.run_id);
+    img("distribution", "phan_bo_du_lieu.png", r.run_id);
+    img("confusion", "ma_tran_nham_lan.png", r.run_id);
+    img("tree", "cay_quyet_dinh.png", r.run_id);
+
+    const b = r.baseline_test;
+    const o = r.optimal_test;
+
+    $("comparison").innerHTML = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Mô hình</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1 Test</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Baseline</td>
+                    <td>${num(b.accuracy)}</td>
+                    <td>${num(b.precision)}</td>
+                    <td>${num(b.recall)}</td>
+                    <td>${num(b.f1)}</td>
+                </tr>
+                <tr class="best">
+                    <td>Decision Tree tối ưu</td>
+                    <td>${num(o.accuracy)}</td>
+                    <td>${num(o.precision)}</td>
+                    <td>${num(o.recall)}</td>
+                    <td>${num(o.f1)}</td>
+                </tr>
+            </tbody>
+        </table>
+    `;
+
+    makeMatrix("baselineMatrix", b);
+    makeMatrix("optimalMatrix", o);
+
+    $("matrixExplain").textContent =
+        `Mô hình phát hiện đúng ${fmt(o.tp)} ` +
+        `giao dịch gian lận, bỏ sót ${fmt(o.fn)}, ` +
+        `cảnh báo nhầm ${fmt(o.fp)} và nhận diện đúng ` +
+        `${fmt(o.tn)} giao dịch bình thường.`;
+
+    const difference = o.f1 - b.f1;
+    const sign = difference >= 0 ? "+" : "";
+
+    $("conclusion").textContent =
+        `Đã thử ${fmt(r.iterations)} cấu hình trên ` +
+        `${r.dataset}. Cấu hình #${r.best_trial} có ` +
+        `F1 CV = ${num(r.best_cv)}, ` +
+        `Loss = ${num(r.best_loss)}. ` +
+        `F1 Test của mô hình được chọn là ${num(o.f1)}, ` +
+        `so với Baseline ${num(b.f1)}. ` +
+        `Chênh lệch F1 Test: ${sign}${num(difference)}. ` +
+        `Thời gian thực hiện: ${r.seconds} giây.`;
+}
+
+async function getStatus() {
+    try {
+        const response = await fetch("/api/status", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Không kết nối được Flask.");
+        }
+
+        const s = await response.json();
+
+        $("bar").style.width = s.progress + "%";
+
+        $("status").textContent =
+            s.message + " • " + s.progress + "%";
+
+        $("top-status").textContent =
+            s.status === "running" ? "● Đang chạy" :
+            s.status === "done" ? "● Hoàn thành" :
+            s.status === "error" ? "● Có lỗi" :
+            "● Sẵn sàng";
+
+        $("start").disabled =
+            s.status === "running" || !dataLoaded;
+
+        $("loadBtn").disabled =
+            s.status === "running" || loading;
+
+        $("start").textContent =
+            s.status === "running"
+                ? "⏳ Đang tối ưu..."
+                : "▶ Bắt đầu tối ưu hóa";
+
+        $("error").style.display =
+            s.error ? "block" : "none";
+
+        $("error").textContent = s.error || "";
+
+        showRuns(
+            s.runs,
+            s.result?.best_trial,
+            s.total
+        );
+
+        if (s.result && !rendered) {
+            showResult(s.result);
+            rendered = true;
+        }
+
+    } catch(e) {
+        $("status").textContent =
+            "Không kết nối Flask. Hãy chạy python app.py.";
+    }
+}
+
+async function startRun() {
+    if (!dataLoaded) {
+        alert("Hãy nạp dữ liệu trước.");
+        return;
+    }
+
+    const raw = $("iterations").value.trim();
+    const n = Number(raw);
+
+    if (
+        !/^[0-9]+$/.test(raw) ||
+        !Number.isSafeInteger(n) ||
+        n < 1
+    ) {
+        alert("Hãy nhập số nguyên dương hợp lệ.");
+        return;
+    }
+
+    if (n >= 1000) {
+        const confirmed = confirm(
+            `Bạn muốn thử ${fmt(n)} cấu hình. ` +
+            `Quá trình có thể rất lâu và sử dụng nhiều tài nguyên. ` +
+            `Bạn muốn tiếp tục?`
+        );
+
+        if (!confirmed) return;
+    }
+
+    resetResults();
+
+    $("trials").textContent = `0 / ${fmt(n)}`;
+
+    try {
+        const response = await fetch("/api/start", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                iterations: n
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.error || "Không thể chạy."
+            );
+        }
+
+        await getStatus();
+
+    } catch(e) {
+        $("error").textContent = e.message;
+        $("error").style.display = "block";
+    }
+}
+
+$("start").disabled = true;
+
+updateIterations();
+getStatus();
+
+setInterval(getStatus, 1500);
+</script>
+
+</body>
+</html>
